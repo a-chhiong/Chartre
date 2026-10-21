@@ -6,7 +6,7 @@ import * as yaml from 'js-yaml';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Resolve securely path into your public asset block
-const PUBLIC_SYNTAX_DIR = path.resolve(__dirname, '../web-page/public/syntaxes');
+const PUBLIC_SYNTAX_DIR = path.resolve(__dirname, '../public/syntaxes');
 
 // Upstream raw files from official GitHub CDNs
 const PLANTUML_YAML_URL = 'https://raw.githubusercontent.com/qjebbs/vscode-plantuml/master/syntaxes/plantuml.yaml-tmLanguage';
@@ -84,7 +84,7 @@ async function run() {
         }
     }
 
-    console.log('\n🎉 Automation successfully built! Check your /web-page/public/syntaxes folder.');
+    console.log('\n🎉 Automation successfully built! Check your /public/syntaxes folder.');
 }
 
 run();

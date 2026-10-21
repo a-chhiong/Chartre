@@ -1,10 +1,19 @@
 import { LitElement, html, css } from 'lit';
 import { HeaderController } from './header-controller.js';
+import './panel-toggles.js';
 
 export class HeaderComponent extends LitElement {
     static properties = {
-        umlCode: { type: String }
+        umlCode: { type: String },
+        editorVisible: { type: Boolean },
+        viewerVisible: { type: Boolean }
     };
+
+    constructor() {
+        super();
+        this.editorVisible = true;
+        this.viewerVisible = true;
+    }
 
     // Instantiate and bind the dedicated business controller
     ctrl = new HeaderController(this);
@@ -154,6 +163,11 @@ export class HeaderComponent extends LitElement {
                 </div>
 
                 <div class="controls-wrapper">
+                    <panel-toggles
+                        .editorVisible="${this.editorVisible}"
+                        .viewerVisible="${this.viewerVisible}"
+                    ></panel-toggles>
+
                     <button class="header-btn" @click="${() => this.ctrl.handleShare(this.umlCode)}" title="Copy shareable link to clipboard">
                         ${this.ctrl.shareSuccess ? '✅' : '🔗'}
                     </button>

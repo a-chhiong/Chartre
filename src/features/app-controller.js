@@ -16,6 +16,8 @@ export class AppController {
         this.isDesktop = this._checkIsDesktop();
         this.isLoading = true;
         this.progress = 0;
+        this.editorVisible = true;
+        this.viewerVisible = true;
 
         // Confirmation configurations
         this.confirmTitle = 'Confirm';
@@ -122,6 +124,21 @@ export class AppController {
             window.history.replaceState({ path: newUrl }, '', newUrl);
         }
         this.host.requestUpdate();
+    }
+
+    handlePanelToggle(detail) {
+        if (!detail) return;
+        if (detail.panel === 'editor') {
+            this.editorVisible = detail.state;
+        } else if (detail.panel === 'viewer' || detail.panel === 'preview') {
+            this.viewerVisible = detail.state;
+        }
+        this.host.requestUpdate();
+
+        // Trigger reflow/resize so editor and diagram canvas can fit their new bounds
+        setTimeout(() => {
+            window.dispatchEvent(new Event('resize'));
+        }, 50);
     }
 
     startDrag(e) {
