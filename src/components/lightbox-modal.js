@@ -86,72 +86,80 @@ export class LightboxModal extends LitElement {
             display: block;
         }
 
-        /* ── Close button ──────────────────────────────────────────────── */
+        /* ── Close button (Top Left) ───────────────────────────────────── */
         .close-btn {
-            position: fixed;
-            top: 20px;
-            left: 24px;
-            width: 40px;
-            height: 40px;
+            position: absolute;
+            top: 16px;
+            left: 20px;
+            width: 38px;
+            height: 38px;
             border-radius: 50%;
-            border: 1px solid var(--border-color, rgba(0, 0, 0, 0.1));
-            background: var(--midi-btn-bg, rgba(0, 0, 0, 0.05));
-            color: var(--text-primary, #1e293b);
+            border: 1px solid var(--border-color, rgba(255, 255, 255, 0.15));
+            background: var(--bg-toolbar, rgba(255, 255, 255, 0.9));
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: var(--text-primary, #0f172a);
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-            z-index: 100;
+            transition: all var(--transition-fast, 0.15s ease);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            z-index: 1001;
+            flex-shrink: 0;
+            pointer-events: auto;
         }
 
         .close-btn:hover {
-            background: var(--bg-glass-active, rgba(0, 0, 0, 0.1));
+            background: var(--bg-glass-active, rgba(255, 255, 255, 0.95));
             border-color: var(--border-hover, rgba(0, 0, 0, 0.2));
-            transform: scale(1.1);
+            transform: scale(1.08);
         }
 
         .close-btn:active {
             transform: scale(0.92);
         }
 
-        /* ── Floating Zoom controls ────────────────────────────────────── */
+        /* ── TOP CENTER: Zoom Controls Toolbar ─────────────────────────── */
         .zoom-toolbar {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
+            position: absolute;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
             display: flex;
             align-items: center;
-            gap: 8px;
-            background: var(--bg-toolbar, rgba(255, 255, 255, 0.85));
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            padding: 6px 12px;
+            gap: 6px;
+            background: var(--bg-toolbar, rgba(255, 255, 255, 0.94));
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 5px 14px;
             border-radius: 99px;
             box-shadow: 
-                0 10px 30px rgba(0, 0, 0, 0.08), 
-                0 0 0 1px var(--border-color, rgba(0, 0, 0, 0.05));
-            z-index: 100;
+                0 8px 24px rgba(0, 0, 0, 0.14), 
+                0 0 0 1px var(--border-color, rgba(0, 0, 0, 0.08));
+            z-index: 1000;
+            user-select: none;
+            pointer-events: auto;
         }
 
         .zoom-btn {
             background: transparent;
             border: none;
-            width: 32px;
-            height: 32px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: var(--text-primary, #1e293b);
-            font-size: 1.1rem;
+            color: var(--text-primary, #0f172a);
+            font-size: 1.05rem;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.15s ease;
+            transition: all var(--transition-fast, 0.15s ease);
         }
 
         .zoom-btn:hover {
-            background: var(--bg-glass-active, rgba(0, 0, 0, 0.05));
+            background: var(--bg-glass-active, rgba(0, 0, 0, 0.06));
         }
 
         .zoom-btn:active {
@@ -159,37 +167,46 @@ export class LightboxModal extends LitElement {
         }
 
         .zoom-btn.reset {
-            font-size: 0.95rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 0 4px;
+            min-width: 30px;
         }
 
         .zoom-btn.fit {
-            font-size: 1.0rem;
+            font-size: 0.95rem;
         }
 
         .zoom-text {
-            font-family: var(--font-ui, 'Plus Jakarta Sans', sans-serif);
-            font-size: 0.82rem;
+            font-family: var(--font-ui, sans-serif);
+            font-size: 0.8rem;
             font-weight: 600;
-            color: var(--text-primary, #1e293b);
-            min-width: 44px;
+            color: var(--text-primary, #0f172a);
+            min-width: 40px;
             text-align: center;
             user-select: none;
         }
 
-        /* ── Hint footer ───────────────────────────────────────────────── */
-        .hint {
-            position: fixed;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-family: var(--font-ui, 'Plus Jakarta Sans', sans-serif);
-            font-size: 0.72rem;
-            letter-spacing: 0.04em;
-            color: var(--text-secondary, rgba(30, 41, 59, 0.6));
-            pointer-events: none;
-            white-space: nowrap;
-            user-select: none;
-            z-index: 100;
+        @media (max-width: 640px) {
+            .close-btn {
+                top: 12px;
+                left: 12px;
+                width: 34px;
+                height: 34px;
+            }
+
+            .zoom-toolbar {
+                top: 12px;
+                padding: 4px 10px;
+                gap: 3px;
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+            }
+
+            .zoom-btn {
+                width: 28px;
+                height: 28px;
+                font-size: 0.95rem;
+            }
         }
 
         /* ── Animations ────────────────────────────────────────────────── */
@@ -562,18 +579,35 @@ export class LightboxModal extends LitElement {
                 aria-modal="true"
                 aria-label="Fullscreen diagram view"
             >
+                
+                <!-- Top Left: Close Button -->
                 <button
                     class="close-btn"
                     @click="${this._close}"
-                    title="Close (Esc)"
+                    title="Close Fullscreen (Esc)"
                     aria-label="Close fullscreen view"
                 >
-                    <!-- X icon -->
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                          style="width:14px;height:14px;pointer-events:none">
                         <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </button>
+
+                <!-- TOP CENTER: Compact Zoom Controls -->
+                <div class="zoom-toolbar">
+                    <button class="zoom-btn" @click="${this.zoomOut}" title="Zoom Out">－</button>
+                    <span class="zoom-text">${zoomPct}%</span>
+                    <button class="zoom-btn" @click="${this.zoomIn}" title="Zoom In">＋</button>
+                    <button class="zoom-btn reset" @click="${this.resetZoom}" title="Actual Size (1:1)">1:1</button>
+                    <button class="zoom-btn fit" @click="${this.fitToScreen}" title="Fit to Screen" style="display: flex; align-items: center; justify-content: center;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: block;">
+                            <polyline points="15 3 21 3 21 9"></polyline>
+                            <polyline points="9 21 3 21 3 15"></polyline>
+                            <line x1="21" y1="3" x2="14" y2="10"></line>
+                            <line x1="3" y1="21" x2="10" y2="14"></line>
+                        </svg>
+                    </button>
+                </div>
 
                 <div 
                     class="svg-wrapper"
@@ -589,23 +623,6 @@ export class LightboxModal extends LitElement {
                     <div class="svg-content-holder">
                         <!-- SVG injected here by updated() -->
                     </div>
-                </div>
-
-                <div class="hint">Drag to pan • Pinch or Scroll to zoom • Press Esc to close</div>
-
-                <div class="zoom-toolbar">
-                    <button class="zoom-btn" @click="${this.zoomOut}" title="Zoom Out">－</button>
-                    <span class="zoom-text">${zoomPct}%</span>
-                    <button class="zoom-btn" @click="${this.zoomIn}" title="Zoom In">＋</button>
-                    <button class="zoom-btn reset" @click="${this.resetZoom}" title="Actual Size (1:1)">1:1</button>
-                    <button class="zoom-btn fit" @click="${this.fitToScreen}" title="Fit to Screen" style="display: flex; align-items: center; justify-content: center;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: block;">
-                            <polyline points="15 3 21 3 21 9"></polyline>
-                            <polyline points="9 21 3 21 3 15"></polyline>
-                            <line x1="21" y1="3" x2="14" y2="10"></line>
-                            <line x1="3" y1="21" x2="10" y2="14"></line>
-                        </svg>
-                    </button>
                 </div>
             </div>
         `;
