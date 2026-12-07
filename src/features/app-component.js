@@ -37,6 +37,7 @@ export class AppComponent extends LitElement {
             flex-direction: column;
             background: var(--bg-glass);
             border-right: 1px solid var(--border-color);
+            box-sizing: border-box;
         }
 
         .viewer-area {
@@ -46,6 +47,7 @@ export class AppComponent extends LitElement {
             flex-direction: column;
             background: var(--bg-glass);
             border-left: 1px solid var(--border-color);
+            box-sizing: border-box;
         }
 
         /* Sleek Splitter drag bar */
@@ -176,6 +178,30 @@ export class AppComponent extends LitElement {
             50% { opacity: 1; }
         }
 
+        .placeholder-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            text-align: center;
+            gap: 16px;
+        }
+
+        .placeholder-icon {
+            font-size: 3rem;
+            opacity: 0.5;
+            animation: pulse-slow 3s infinite ease-in-out;
+        }
+
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+        }
+
         app-loader {
             opacity: 1;
             transition: opacity 0.5s ease, visibility 0.5s;
@@ -202,6 +228,10 @@ export class AppComponent extends LitElement {
         this.ctrl.showConfirm(e.detail);
     }
 
+    handlePanelToggle(e) {
+        this.ctrl.handlePanelToggle(e.detail);
+    }
+
     render() {
         const c = this.ctrl;
         const statusClass = c.isError
@@ -209,33 +239,54 @@ export class AppComponent extends LitElement {
             : (c.status === 'Compiling...' ? 'compiling' : 'ready');
 
         return html`
-            <div class="app-container ${c.isDesktop ? 'layout-desktop' : 'layout-mobile'}" @show-confirm="${this.handleShowConfirm}">
+            <div class="app-container ${c.isDesktop ? 'layout-desktop' : 'layout-mobile'}" 
+                 @toggle-panel="${this.handlePanelToggle}"
+                 @show-confirm="${this.handleShowConfirm}">
                 <header-component
                     .umlCode="${c.umlCode}"
+                    .editorVisible="${c.editorVisible}"
+                    .viewerVisible="${c.viewerVisible}"
                     @uml-changed="${this.handleUMLChanged}"
                 ></header-component>
 
                 <main class="app-main">
-                    ${c.isLoading ? '' : html`
-                    <div class="editor-area" style="${c.isDesktop ? `width: calc(${c.splitPercentage}% - 2px); flex: none;` : `height: calc(${c.splitPercentage}% - 2px); flex: none;`}">
-                        <editor-component
-                            .umlCode="${c.umlCode}"
-                            @uml-changed="${this.handleUMLChanged}"
-                        ></editor-component>
-                    </div>
-                    
-                    <div class="app-splitter ${c.isDragging ? 'dragging' : ''}" 
-                         @mousedown="${(e) => c.startDrag(e)}" 
-                         @touchstart="${(e) => c.startDrag(e)}"></div>
-                    
-                    <div class="viewer-area" style="${c.isDesktop ? `width: calc(${100 - c.splitPercentage}% - 2px); flex: none;` : `height: calc(${100 - c.splitPercentage}% - 2px); flex: none;`}">
-                        <viewer-component
-                            .umlCode="${c.umlCode}"
-                            ?desktop="${c.isDesktop}"
-                            @status-changed="${this.handleStatusChanged}"
-                        ></viewer-component>
-                    </div>
-                    `}
+                    ${c.isLoading ? '' : (
+                        !c.editorVisible && !c.viewerVisible ? html`
+                            <div class="placeholder-view">
+                                <span class="placeholder-icon">📊</span>
+                                <div>All panels hidden.<br>Toggle them from the header to start.</div>
+                            </div>
+                        ` : html`
+                            ${c.editorVisible ? html`
+                                <div class="editor-area" style="${c.isDesktop 
+                                    ? `width: calc(${c.viewerVisible ? c.splitPercentage : 100}% - ${c.viewerVisible ? 2 : 0}px); flex: none;` 
+                                    : `height: calc(${c.viewerVisible ? c.splitPercentage : 100}% - ${c.viewerVisible ? 2 : 0}px); flex: none;`}">
+                                    <editor-component
+                                        .umlCode="${c.umlCode}"
+                                        @uml-changed="${this.handleUMLChanged}"
+                                    ></editor-component>
+                                </div>
+                            ` : ''}
+                            
+                            ${c.editorVisible && c.viewerVisible ? html`
+                                <div class="app-splitter ${c.isDragging ? 'dragging' : ''}" 
+                                     @mousedown="${(e) => c.startDrag(e)}" 
+                                     @touchstart="${(e) => c.startDrag(e)}"></div>
+                            ` : ''}
+                            
+                            ${c.viewerVisible ? html`
+                                <div class="viewer-area" style="${c.isDesktop 
+                                    ? `width: calc(${c.editorVisible ? 100 - c.splitPercentage : 100}% - ${c.editorVisible ? 2 : 0}px); flex: none;` 
+                                    : `height: calc(${c.editorVisible ? 100 - c.splitPercentage : 100}% - ${c.editorVisible ? 2 : 0}px); flex: none;`}">
+                                    <viewer-component
+                                        .umlCode="${c.umlCode}"
+                                        ?desktop="${c.isDesktop}"
+                                        @status-changed="${this.handleStatusChanged}"
+                                    ></viewer-component>
+                                </div>
+                            ` : ''}
+                        `
+                    )}
                 </main>
 
                 <footer class="app-statusbar">

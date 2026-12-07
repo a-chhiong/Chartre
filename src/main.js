@@ -8,6 +8,7 @@ import '@shoelace-style/shoelace/dist/components/button/button.js';
 import { EditorComponent } from './features/editor/editor-component.js';
 import { ViewerComponent } from './features/viewer/viewer-component.js';
 import { HeaderComponent } from './features/header/header-component.js';
+import { PanelToggles } from './features/header/panel-toggles.js';
 import { AppComponent } from './features/app-component.js';
 import { LightboxModal } from './components/lightbox-modal.js';
 import { AppLoader } from './components/app-loader.js';

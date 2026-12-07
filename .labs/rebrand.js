@@ -2,10 +2,10 @@ const fs = require('fs');
 const path = require('path');
 
 const DIRECTORIES = [
-  path.join(__dirname, '../web-page')
+  path.join(__dirname, '..')
 ];
 
-const IGNORE_DIRS = ['node_modules', '.git', 'dist', 'build', 'out', '.DS_Store', 'labs'];
+const IGNORE_DIRS = ['node_modules', '.git', 'dist', 'build', 'out', '.DS_Store', 'labs', '.labs', '.tools', '.docs', '.icon'];
 
 const REPLACEMENTS = [
   { regex: /plantEditor/g, replacement: 'chartre' },

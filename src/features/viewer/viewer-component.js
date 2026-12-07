@@ -1,4 +1,5 @@
 import { LitElement, html, css } from 'lit';
+import { jsPDF } from 'jspdf';
 import { ViewerController } from './viewer-controller';
 
 export class ViewerComponent extends LitElement {
@@ -909,6 +910,116 @@ export class ViewerComponent extends LitElement {
         return match ? match[1].trim() : '';
     }
 
+        async handleExportPDF() {
+        const svg = this.shadowRoot.querySelector('.notation-display svg');
+        if (!svg) {
+            this.dispatchEvent(new CustomEvent('show-confirm', {
+                detail: {
+                    title: 'Notice',
+                    message: 'Please create a diagram first!',
+                    isAlert: true
+                },
+                bubbles: true,
+                composed: true
+            }));
+            return;
+        }
+
+        try {
+            this.dispatchEvent(new CustomEvent('status-changed', {
+                detail: { status: 'Generating PDF...', isError: false },
+                bubbles: true,
+                composed: true
+            }));
+
+            const title = this._parseUMLTitle() || 'diagram';
+            const cleanTitle = title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'diagram';
+
+            let width = svg.width?.baseVal?.value || svg.getBoundingClientRect().width;
+            let height = svg.height?.baseVal?.value || svg.getBoundingClientRect().height;
+
+            if (!width || !height) {
+                const viewBox = svg.getAttribute('viewBox');
+                if (viewBox) {
+                    const parts = viewBox.trim().split(/[\s,]+/);
+                    width = parseFloat(parts[2]);
+                    height = parseFloat(parts[3]);
+                }
+            }
+            if (!width || !height) {
+                width = 800;
+                height = 600;
+            }
+
+            // High-resolution canvas for crisp diagram rendering
+            const scale = 3;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(width * scale);
+            canvas.height = Math.round(height * scale);
+            const ctx = canvas.getContext('2d');
+
+            // Fill background matching paper theme or clean white
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            ctx.fillStyle = isDark ? '#1e2433' : '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const clone = svg.cloneNode(true);
+            if (!clone.getAttribute('xmlns')) {
+                clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+            }
+            clone.setAttribute('width', `${width}px`);
+            clone.setAttribute('height', `${height}px`);
+
+            let svgData = new XMLSerializer().serializeToString(clone);
+            const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(svgBlob);
+
+            const img = new Image();
+            await new Promise((resolve, reject) => {
+                img.onload = resolve;
+                img.onerror = () => reject(new Error('Failed to load SVG into Image'));
+                img.src = url;
+            });
+
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            URL.revokeObjectURL(url);
+
+            const imgData = canvas.toDataURL('image/jpeg', 0.95);
+            const orientation = width > height ? 'landscape' : 'portrait';
+            const doc = new jsPDF({
+                orientation: orientation,
+                unit: 'pt',
+                format: [width, height]
+            });
+
+            doc.addImage(imgData, 'JPEG', 0, 0, width, height);
+            doc.save(`${cleanTitle}.pdf`);
+
+            this.showToast('✓ PDF exported successfully');
+            this.dispatchEvent(new CustomEvent('status-changed', {
+                detail: { status: '✓ PDF exported successfully', isError: false },
+                bubbles: true,
+                composed: true
+            }));
+        } catch (error) {
+            console.error('PDF Export Error:', error);
+            this.dispatchEvent(new CustomEvent('show-confirm', {
+                detail: {
+                    title: 'Export Failed',
+                    message: 'Failed to export PDF: ' + error.message,
+                    isAlert: true
+                },
+                bubbles: true,
+                composed: true
+            }));
+            this.dispatchEvent(new CustomEvent('status-changed', {
+                detail: { status: 'PDF export failed', isError: true },
+                bubbles: true,
+                composed: true
+            }));
+        }
+    }
+
     handleExportSVG() {
         const svg = this.shadowRoot.querySelector('.notation-display svg');
         if (!svg) {
@@ -1048,6 +1159,9 @@ export class ViewerComponent extends LitElement {
                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke-linecap="round" stroke-linejoin="round"/>
                                 <circle cx="12" cy="12" r="3"/>
                             </svg>
+                        </button>
+                                                <button class="action-btn" @click="${this.handleExportPDF}" ?disabled="${!hasCode || !!this.error}" title="Print / Download diagram as PDF">
+                            🖨️
                         </button>
                         <button class="action-btn" @click="${this.handleExportSVG}" ?disabled="${!hasCode || !!this.error}" title="Download diagram as SVG">
                             📥

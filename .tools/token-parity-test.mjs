@@ -11,7 +11,7 @@
  * This script tokenizes sample PlantUML and Mermaid code through both engines
  * and reports any mismatches.
  *
- * Usage:  node tools/token-parity-test.mjs
+ * Usage:  node .tools/token-parity-test.mjs
  */
 
 import { createHighlighter, createCssVariablesTheme } from 'shiki';
@@ -20,7 +20,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const GRAMMAR_DIR = path.resolve(__dirname, '../web-page/public/syntaxes');
+const GRAMMAR_DIR = path.resolve(__dirname, '../public/syntaxes');
 
 // ─────────────────────────────────────────────────────────
 //  TEST SAMPLES — PlantUML and Mermaid snippets
