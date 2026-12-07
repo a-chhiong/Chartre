@@ -64,7 +64,7 @@ function loadMermaid() {
             mermaidInstance.initialize({
                 startOnLoad: false,
                 securityLevel: 'loose',
-                theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default',
+                theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'neutral',
                 fontFamily: 'Plus Jakarta Sans, system-ui, -apple-system, sans-serif',
                 sequence: {
                     fontFamily: 'Plus Jakarta Sans, system-ui, -apple-system, sans-serif',
@@ -111,7 +111,7 @@ async function renderPlantUML(code, options = {}) {
 async function renderMermaid(code, options = {}) {
     const id = 'mermaid-svg-' + Math.floor(Math.random() * 1000000);
     const dark = options.dark ?? (document.documentElement.getAttribute('data-theme') === 'dark');
-    const desiredTheme = dark ? 'dark' : 'default';
+    const desiredTheme = dark ? 'dark' : 'neutral';
 
     // Clear any leftover mermaid error elements in body
     const badge = document.getElementById('dmermaid-svg');
